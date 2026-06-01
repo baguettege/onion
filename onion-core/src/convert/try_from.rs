@@ -4,9 +4,11 @@ use crate::{OnionKind, ConvertError};
 #[cfg(feature = "alloc")]
 use alloc::borrow::Cow;
 #[cfg(feature = "alloc")]
-use alloc::vec::Vec;
-#[cfg(feature = "alloc")]
 use alloc::collections::BTreeMap;
+#[cfg(feature = "alloc")]
+use alloc::string::String;
+#[cfg(feature = "alloc")]
+use alloc::vec::Vec;
 
 macro_rules! impl_try_from {
     ($(#[$meta:meta])? $T:ty, $kind:expr, $pat:pat => $expr:expr) => {

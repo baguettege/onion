@@ -4,18 +4,16 @@ version = "0.1.0"
 edition = "2024"
 
 [features]
-default = ["std", "parser"]
+default = ["alloc", "parser", "macros"]
 alloc = [
     "onion-core/alloc",
     "onion-parser?/alloc",
-]
-std = [
-    "alloc",
-    "onion-core/std",
-    "onion-parser?/std",
+    "onion-macros?/alloc",
 ]
 parser = ["dep:onion-parser"]
+macros = ["dep:onion-macros"]
 
 [dependencies]
 onion-core = { workspace = true }
 onion-parser = { workspace = true, optional = true }
+onion-macros = { workspace = true, optional = true }

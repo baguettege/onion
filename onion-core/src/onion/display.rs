@@ -14,26 +14,32 @@ impl Display for Onion<'_> {
     }
 }
 
+/// Represents a type that can be rendered into a [`Renderer`].
 trait Render {
+    /// Renders `self` into `r`.
     fn render(&self, r: &mut Renderer) -> Result;
 }
 
-#[allow(dead_code)]
+/// Wraps a [`Formatter`] with indentation state for rendering.
 struct Renderer<'a, 'b> {
     f: &'a mut Formatter<'b>,
+    #[cfg(feature = "alloc")]
     indent: usize,
 }
 
 impl<'a, 'b> Renderer<'a, 'b> {
+    /// Constructs a new [`Renderer`] wrapping `f`.
     fn new(f: &'a mut Formatter<'b>) -> Self {
-        Self { f, indent: 0 }
+        Self { f, #[cfg(feature = "alloc")] indent: 0 }
     }
 
+    /// Renders `value` into `self`.
     fn render(&mut self, value: &impl Render) -> Result {
         value.render(self)
     }
 
-    #[allow(dead_code)]
+    /// Writes indentation whitespaces for the current level.
+    #[cfg(feature = "alloc")]
     fn indent(&mut self) -> Result {
         for _ in 0..self.indent {
             write!(self , "    ")?;
@@ -42,14 +48,19 @@ impl<'a, 'b> Renderer<'a, 'b> {
         Ok(())
     }
 
-    #[allow(dead_code)]
+    /// Writes indentation, then calls `f`.
+    #[cfg(feature = "alloc")]
     fn indented(&mut self, f: impl FnOnce(&mut Self) -> Result) -> Result {
         self.indent()?;
         f(self)
     }
 
-    #[allow(dead_code)]
-    fn with_indent(&mut self, f: impl FnOnce(&mut Self) -> Result) -> Result {
+    /// Calls `f` with the indentation level incremented by one.
+    #[cfg(feature = "alloc")]
+    fn with_indent<F, R>(&mut self, f: F) -> R
+    where
+        F: FnOnce(&mut Self) -> R,
+    {
         self.indent += 1;
         let value = f(self);
         self.indent -= 1;
