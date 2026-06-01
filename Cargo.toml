@@ -1,0 +1,10 @@
+[workspace]
+resolver = "3"
+members = ["onion"
+, "onion-core", "onion-parser"]
+
+[workspace.dependencies]
+thiserror = "2.0.18"
+
+onion = { path = "onion" }
+onion-core = { path = "onion-core" }

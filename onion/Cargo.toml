@@ -1,0 +1,16 @@
+[package]
+name = "onion"
+version = "0.1.0"
+edition = "2024"
+
+[features]
+default = ["std"]
+alloc = [
+    "onion-core/alloc",
+]
+std = [
+    "onion-core/std",
+]
+
+[dependencies]
+onion-core = { workspace = true }
