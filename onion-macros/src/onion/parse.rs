@@ -24,7 +24,11 @@ impl SynParse for Onion {
     }
 }
 
+/// Represents a type that can be parsed from a [`ParseStream`].
+///
+/// This is used over [`SynParse`] to allow implementations on foreign types.
 trait Parse: Sized {
+    /// Equivalent to [`SynParse::parse`].
     fn parse(input: ParseStream) -> Result<Self>;
 }
 

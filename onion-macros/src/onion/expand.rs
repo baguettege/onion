@@ -5,6 +5,8 @@ use quote::quote;
 #[cfg(feature = "alloc")]
 use std::collections::BTreeMap;
 
+/// Expands `onion` into a [`TokenStream`] constructing an equivalent
+/// `onion_core::Onion` value.
 pub fn expand(onion: Onion) -> TokenStream {
     let onion = onion.expand();
 
@@ -31,6 +33,7 @@ pub fn expand(onion: Onion) -> TokenStream {
     }
 }
 
+/// Represents a type that can be expanded into a [`TokenStream`].
 trait Expand {
     fn expand(self) -> TokenStream;
 }

@@ -13,6 +13,23 @@ use alloc::vec::Vec;
 macro_rules! impl_try_from {
     ($(#[$meta:meta])? $T:ty, $kind:expr, $pat:pat => $expr:expr) => {
         $(#[$meta])?
+        #[cfg(feature = "alloc")]
+        impl<'src> TryFrom<Onion<'src>> for $T {
+            type Error = ConvertError<'src>;
+            fn try_from(onion: Onion<'src>) -> Result<Self, Self::Error> {
+                if let $pat = onion {
+                    Ok($expr)
+                } else {
+                    Err(ConvertError::UnexpectedKind {
+                        expected: $kind,
+                        found: onion.kind(),
+                    })
+                }
+            }
+        }
+
+        $(#[$meta])?
+        #[cfg(not(feature = "alloc"))]
         impl<'src> TryFrom<Onion<'src>> for $T {
             type Error = ConvertError;
 
@@ -44,9 +61,9 @@ impl_try_from!(#[cfg(not(feature = "alloc"))] &'src str, OnionKind::Str, Str(v) 
 impl<'src, T> TryFrom<Onion<'src>> for Vec<T>
 where
     T: TryFrom<Onion<'src>>,
-    T::Error: Into<ConvertError>,
+    T::Error: Into<ConvertError<'src>>,
 {
-    type Error = ConvertError;
+    type Error = ConvertError<'src>;
 
     fn try_from(onion: Onion<'src>) -> Result<Self, Self::Error> {
         if let List(vec) = onion {
@@ -56,7 +73,7 @@ where
                 .collect::<Result<_, _>>()
                 .map_err(T::Error::into)
         } else {
-            Err(ConvertError {
+            Err(ConvertError::UnexpectedKind {
                 expected: OnionKind::List,
                 found: onion.kind(),
             })
@@ -70,9 +87,9 @@ macro_rules! impl_try_from_map {
         impl<'src, T> TryFrom<Onion<'src>> for BTreeMap<$K, T>
         where
             T: TryFrom<Onion<'src>>,
-            T::Error: Into<ConvertError>,
+            T::Error: Into<ConvertError<'src>>,
         {
-            type Error = ConvertError;
+            type Error = ConvertError<'src>;
 
             fn try_from(onion: Onion<'src>) -> Result<Self, Self::Error> {
                 if let Map(map) = onion {
@@ -82,7 +99,7 @@ macro_rules! impl_try_from_map {
                         .collect::<Result<_, _>>()
                         .map_err(T::Error::into)
                 } else {
-                    Err(ConvertError {
+                    Err(ConvertError::UnexpectedKind {
                         expected: OnionKind::Map,
                         found: onion.kind(),
                     })

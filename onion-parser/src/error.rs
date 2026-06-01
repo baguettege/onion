@@ -9,7 +9,7 @@ use alloc::borrow::Cow;
 #[derive(thiserror::Error, Debug, Clone)]
 pub enum ErrorKind<'src> {
     /// The input ended unexpectedly.
-    #[error("unexpected eof")]
+    #[error("unexpected EOF")]
     UnexpectedEof,
     /// An unexpected character was encountered.
     #[error("unexpected char `{0}`")]

@@ -3,6 +3,7 @@ use std::vec::Vec;
 #[cfg(feature = "alloc")]
 use std::collections::BTreeMap;
 
+/// Intermediate representation of an `onion_core::Onion` value.
 pub enum Onion {
     Null,
     Int(i64),
