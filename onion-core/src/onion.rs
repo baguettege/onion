@@ -19,6 +19,7 @@ use alloc::vec::Vec;
 /// The lifetime `'src` ties borrowed data to its source.
 ///
 /// # Examples
+///
 /// ```
 /// use onion_core::Onion;
 ///
@@ -28,6 +29,8 @@ use alloc::vec::Vec;
 /// let string: Onion = "hello, onion!".into();
 /// # #[cfg(feature = "alloc")]
 /// let list: Onion = vec![1, 2, 3].into();
+///
+/// let float: f64 = Onion::Float(3.14).try_into().unwrap();
 /// ```
 #[derive(Debug, Clone)]
 #[cfg_attr(not(feature = "alloc"), derive(Copy))]

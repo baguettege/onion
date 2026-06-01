@@ -1,0 +1,14 @@
+[package]
+name = "onion-parser"
+version = "0.1.0"
+edition = "2024"
+
+[features]
+default = ["std"]
+alloc = []
+std = ["alloc"]
+
+[dependencies]
+thiserror = { workspace = true }
+
+onion-core = { workspace = true }

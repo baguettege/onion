@@ -41,17 +41,18 @@ impl_try_from!(#[cfg(not(feature = "alloc"))] &'src str, OnionKind::Str, Str(v) 
 #[cfg(feature = "alloc")]
 impl<'src, T> TryFrom<Onion<'src>> for Vec<T>
 where
-    Onion<'src>: TryInto<T, Error = ConvertError>,
+    T: TryFrom<Onion<'src>>,
+    T::Error: Into<ConvertError>,
 {
     type Error = ConvertError;
 
     fn try_from(onion: Onion<'src>) -> Result<Self, Self::Error> {
         if let List(vec) = onion {
-            let vec = vec
+            vec
                 .into_iter()
-                .map(Onion::try_into)
-                .collect::<Result<_, _>>()?;
-            Ok(vec)
+                .map(T::try_from)
+                .collect::<Result<_, _>>()
+                .map_err(T::Error::into)
         } else {
             Err(ConvertError {
                 expected: OnionKind::List,
@@ -66,17 +67,18 @@ macro_rules! impl_try_from_map {
         #[cfg(feature = "alloc")]
         impl<'src, T> TryFrom<Onion<'src>> for BTreeMap<$K, T>
         where
-            Onion<'src>: TryInto<T, Error = ConvertError>,
+            T: TryFrom<Onion<'src>>,
+            T::Error: Into<ConvertError>,
         {
             type Error = ConvertError;
 
             fn try_from(onion: Onion<'src>) -> Result<Self, Self::Error> {
                 if let Map(map) = onion {
-                    let map = map
+                    map
                         .into_iter()
                         .map(|($key, v)| Ok(($expr, v.try_into()?)))
-                        .collect::<Result<_, _>>()?;
-                    Ok(map)
+                        .collect::<Result<_, _>>()
+                        .map_err(T::Error::into)
                 } else {
                     Err(ConvertError {
                         expected: OnionKind::Map,

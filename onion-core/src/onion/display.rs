@@ -160,8 +160,7 @@ impl Render for BTreeMap<Cow<'_, str>, Onion<'_>> {
         r.with_indent(|r| {
             for (k, v) in self {
                 r.indented(|r| {
-                    r.render(k)?;
-                    write!(r, ": ")?;
+                    write!(r, "{k}: ")?;
                     r.render(v)
                 })?;
 

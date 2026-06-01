@@ -24,6 +24,7 @@ impl_from!(f64, v => Onion::Float(v));
 impl_from!(bool, v => Onion::Bool(v));
 impl_from!(char, v => Onion::Char(v));
 
+impl_from!(#[cfg(feature = "alloc")] Cow<'src, str>, v => Onion::Str(v));
 impl_from!(#[cfg(feature = "alloc")] &'src str, v => Onion::Str(Cow::Borrowed(v)));
 impl_from!(#[cfg(feature = "alloc")] String, v => Onion::Str(Cow::Owned(v)));
 impl_from!(#[cfg(not(feature = "alloc"))] &'src str, v => Onion::Str(v));
